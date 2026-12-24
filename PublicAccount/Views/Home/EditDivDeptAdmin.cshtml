@@ -1,0 +1,75 @@
+﻿
+@model PublicAccount.Models.MainViewModel
+
+@{
+    ViewBag.Title = "EditDivDeptAdmin";
+}
+
+<p style="margin-top:2%">
+    @Html.ActionLink("Add/Edit System User", "SystemUserAdmins", null, new { @class = "btn btn-success" })
+</p>
+
+<h2>Edit Division and Department</h2>
+
+@Html.ActionLink("Add Divisions and Departments", "DivDeptAdmin", "Home", new { @class = "btn btn-primary btn-large" })
+
+
+@*@using (Html.BeginForm())*@
+@using (Ajax.BeginForm("EditDivDeptAdmin", "Home", new AjaxOptions()
+{
+    HttpMethod = "Post",
+    OnBegin = "BeginSubForm",
+    InsertionMode = InsertionMode.Replace,
+    UpdateTargetId = "deptslist",
+    OnSuccess = "SuccessForm",
+    OnComplete = "CompleteForm",
+    OnFailure = "FailForm"
+
+}, new { @class = "mainFormPageSubmit" }))
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-horizontal">
+       
+        <hr />
+
+        <div class="form-group">
+            @Html.Label("Divisions", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @*@Html.DropDownList("divitems", "--- Select One ---")*@
+                @Html.DropDownList("divitems",Model.DropDownDivision)
+            </div>
+        </div>
+
+        @Html.HiddenFor(x=> x.Division.DivID)
+  
+        <div class="form-group hidden clstxtdivName">
+            @Html.Label("Edit Division", new { @class = "control-label col-md-2"})
+            <div class="col-md-10">
+                @Html.TextBoxFor(x=>x.Division.DivisionName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(x => x.Division.DivisionName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+
+        @Html.Partial("_EditDepartments")
+
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" class="btn btn-default" id="btnSubmit" />
+            </div>
+        </div>
+    </div>
+}
+
+<div id="frmsubmitresult"></div>
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+}

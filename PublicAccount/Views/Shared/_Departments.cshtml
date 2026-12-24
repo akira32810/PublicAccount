@@ -1,0 +1,47 @@
+﻿@model PublicAccount.Models.MainViewModel
+
+<div><a href="#" id="addNew">Add New</a></div>
+
+@if (ViewBag.Message != null)
+{
+    <div style="border:1px solid green">
+        @ViewBag.Message
+    </div>
+}
+
+<table class="table table-striped table-bordered table-condensed" id="dataTable">
+
+    <tr>
+        <th>Departments</th>
+
+    </tr>
+
+    @if (Model.Department != null && Model.Department.Count > 0)
+    {
+        int j = 0;
+        foreach (var item in Model.Department)
+        {
+            <tr style="border:1px solid black">
+                <td>
+                    @Html.TextBoxFor(a => a.Department[j].DeptName, new { @class = "form-control maindata_input" })<br />
+                @Html.ValidationMessageFor(a => a.Department[j].DeptName)
+            </td>
+
+    <td>
+        @if (j > 0)
+        {
+            <a href="#" class="remove">Remove</a>
+        }
+    </td>
+
+</tr>
+            j++;
+
+        }
+    }
+
+
+</table>
+
+
+

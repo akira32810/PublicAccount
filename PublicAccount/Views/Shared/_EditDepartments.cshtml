@@ -1,0 +1,64 @@
+﻿
+@model PublicAccount.Models.MainViewModel
+
+
+<div id="deptslist">
+ 
+    <div><a href="#" id="addNew">Add New</a></div>
+
+    <table class="table table-striped table-bordered table-condensed" id="dataTable">
+
+        <tr>
+            <th class="hide tdhiddenid">ID</th>
+ 
+            <th>Department Name</th>
+
+        </tr>
+
+        @if (Model.Department != null && Model.Department.Count > 0)
+        {
+            int j = 0;
+            foreach (var item in Model.Department)
+            {
+                <tr style="border:1px solid black">
+                    <td class="hide tdhiddenid">@Html.HiddenFor(a => a.Department[j].DEid)</td>
+                   
+
+                    <td>
+                        @Html.TextBoxFor(a=>a.Department[j].DeptName, new { @class = "form-control maindata_input" } )<br />
+                        @Html.ValidationMessageFor(a => a.Department[j].DeptName, "", new { @class = "text-danger" })
+                      
+                    </td>
+
+
+                    <td>
+                        @if (j > 0)
+                        {
+                            <a href="#" class="delete">delete</a>
+                        }
+                    </td>
+
+                </tr>
+                j++;
+
+            }
+        }
+
+
+    </table>
+
+
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        //find any row that have data and add delete button
+
+        $("#dataTable>tbody>tr").each(function () {
+
+            if ($.trim($(this).find("input:first").val()) != "") {
+                $(this).find("td:last").html("<a href='#' class='delete'>delete</a>")
+            }
+        });
+    });
+</script>

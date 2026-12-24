@@ -1,0 +1,141 @@
+﻿@model PublicAccount.Models.MainViewModel
+
+@{
+    ViewBag.Title = "CreateAuth";
+}
+
+<h2>Create New Authorizer</h2>
+<div class="form-group" style="clear:both;">
+
+    @Html.Label("Looking for someone?", htmlAttributes: new { @class = "" })<br/>
+    <input type="text" id="inSearchSystemUser" class="form-control" />
+    <div class="sel hide">
+        <div class="dvshowUser"></div>
+    </div>
+
+ </div>
+
+
+
+    @*@using (Html.BeginForm("CreateAuth", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "mainFormPageSubmit"}))
+
+        {*@
+    <form id="frmCreateAuth" method="post" enctype="multipart/form-data" novalidate="novalidate">
+        @Html.AntiForgeryToken()
+
+        <div class="form-horizontal">
+
+            <hr />
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            @*this must be save in cs file for creator login*@
+
+            @Html.HiddenFor(model => model.Authorizer.AuthCreator, new { Value = User.Identity.Name })
+
+            <div class="form-group">
+
+
+                @Html.Label("Last Name", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Authorizer.LastName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Authorizer.LastName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("First Name", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Authorizer.FirstName, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Authorizer.FirstName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("Employee ID", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Authorizer.AuthID, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Authorizer.AuthID, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.Authorizer.Title, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Authorizer.Title, new { htmlAttributes = new { @class = "form-control" } })
+                    @Html.ValidationMessageFor(model => model.Authorizer.Title, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("Active", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <div class="checkbox">
+                        @Html.CheckBoxFor(model => model.Authorizer.isActive, new { @checked = true })
+
+                        @Html.ValidationMessageFor(model => model.Authorizer.isActive, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            @*<div class="form-group hidden">
+                @Html.Label("Department Flag", htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <div class="checkbox">
+                        @Html.EditorFor(model => model.Authorizer.DepartmentFlag, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Authorizer.DepartmentFlag, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>*@
+
+            @Html.Partial("_AuthDivDeptInfo")
+
+
+            @Html.Partial("_SignatureFiles")
+
+            <div id="dvisEmpExist">@Html.Raw(ViewBag.EmpExist)</div>
+
+            <div class="form-group">
+                <div class="col-md-offset-2 col-md-10">
+                    <input type="submit" value="Create" class="btn btn-default" />
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+    <div>
+        @Html.ActionLink("Back to List", "Index")
+    </div>
+
+
+
+    @section Scripts {
+        @Scripts.Render("~/bundles/jqueryval")
+
+        <script type="text/javascript">
+            $("body").on('click', '.chkboxPerm', function () {
+
+                //clear variable
+                var valchckbox = "";
+
+                //if ($(this).is(":checked")) {
+                //    //valchckbox += $(this)
+                //    valchckbox += $(this).next().next().val() + ",";
+                //}
+                //$(this).siblings('.chkboxPerm').each(function () {
+                //alert($(this).parent().parent().children('span').children('input[class="chkboxPerm"]').attr('id'));
+                $(this).parent().parent().children('span').children('input[class="chkboxPerm"]').each(function () {
+                 
+                    if ($(this).is(":checked")) {
+                        valchckbox += $(this).next().next().val() + ",";
+                    }
+                });
+                //remove last comma
+                valchckbox = valchckbox.substring(0, valchckbox.length - 1);
+                $(this).closest('td').children('input[name*="Permvalues"]').val(valchckbox);
+               // $(this).siblings("input[name*='Permvalues']").val(valchckbox);
+         
+
+            });
+        </script>
+    }

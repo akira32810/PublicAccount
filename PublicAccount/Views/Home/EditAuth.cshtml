@@ -1,0 +1,312 @@
+﻿@model PublicAccount.Models.MainViewModel
+
+@{
+    ViewBag.Title = "EditAuth";
+}
+
+<h2>Edit Authorizer</h2>
+
+<div class="form-group" style="clear:both;">
+
+    @Html.Label("Looking for someone?", htmlAttributes: new { @class = "" })<br />
+    <input type="text" id="inSearchSystemUser" class="form-control" />
+    <div class="sel hide">
+        <div class="dvshowUser"></div>
+    </div>
+
+</div>
+
+
+
+<div style="color:red">
+    @Html.ValidationSummary(true)
+</div>
+@*@using (Html.BeginForm("CreateAuth", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "mainFormPageSubmit"}))
+
+    {*@
+<form id="frmEditAuth" method="post" enctype="multipart/form-data" novalidate="novalidate">
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        @*this must be save in cs file for creator login*@
+
+
+
+        @Html.HiddenFor(model => model.Authorizer.AuthCreator, new { Value = User.Identity.Name })
+
+
+
+        <div class="form-group">
+
+            @Html.HiddenFor(model=>model.Authorizer.FrmID)
+
+            <div id="Authorizer_AuthID_existed" class="hide">@Html.DisplayFor(model=>model.Authorizer.AuthID)</div>
+
+            @Html.Label("Last Name", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Authorizer.LastName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Authorizer.LastName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("First Name", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Authorizer.FirstName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Authorizer.FirstName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Employee ID:", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+              
+                @Html.EditorFor(model => model.Authorizer.AuthID, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Authorizer.AuthID, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Authorizer.Title, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.EditorFor(model => model.Authorizer.Title, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Authorizer.Title, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Active", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <div class="checkbox">
+                    @Html.CheckBoxFor(model => model.Authorizer.isActive, new { @checked = true })
+
+                    @Html.ValidationMessageFor(model => model.Authorizer.isActive, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        @Html.Hidden("authID",Url.RequestContext.RouteData.Values["id"])
+
+
+
+
+        @Html.Partial("_EditAuthDivDeptInfo")
+
+
+        @Html.Partial("_EditSignatureFiles")
+
+
+        @*@Html.Partial("_SignatureFiles")*@
+
+        @*//get current Permission Total for logging changes*@
+        <div class="hidden" id="dvPermTotal"></div>
+        <div class="hidden" id="dvCurrentLN">@Model.Authorizer.LastName</div>
+        <div class="hidden" id="dvCurrentFN">@Model.Authorizer.FirstName</div>
+        <div class="hidden" id="dvCurrentTitle">@Model.Authorizer.Title</div>
+
+        <div id="frmsubmitresult"></div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" class="btn btn-default" />
+            </div>
+        </div>
+    </div>
+
+
+
+</form>
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+
+
+    <script type="text/javascript">
+
+        //disable IE caching
+
+        $.ajaxSetup({ cache: false });
+
+        //find any row that have data and add delete button
+
+
+
+     //   $("#dataTable>tbody>tr>td:last").remove();
+
+
+        $("#dataTable>tbody>tr").each(function () {
+        //    alert($.trim($(this).find("input:first").val()));
+            if ($.trim($(this).find("input:first").val()) != "" && $.trim($(this).find("input:first").val()) != 0) {
+                $(this).find("td:last").html("<a href='#' class='delete'>delete</a>")
+            }
+        });
+
+        $("body").on('click', '.chkboxPerm', function () {
+
+            //clear variable
+            var valchckbox = "";
+
+            //if ($(this).is(":checked")) {
+            //    //valchckbox += $(this)
+            //    valchckbox += $(this).next().next().val() + ",";
+            //}
+            //$(this).siblings('.chkboxPerm').each(function () {
+            //alert($(this).parent().parent().children('span').children('input[class="chkboxPerm"]').attr('id'));
+            $(this).parent().parent().children('span').children('input[class="chkboxPerm"]').each(function () {
+
+                if ($(this).is(":checked")) {
+                    valchckbox += $(this).next().next().val() + ",";
+                }
+            });
+            //remove last comma
+            valchckbox = valchckbox.substring(0, valchckbox.length - 1);
+            $(this).closest('td').children('input[name*="Permvalues"]').val(valchckbox);
+            // $(this).siblings("input[name*='Permvalues']").val(valchckbox);
+
+
+        });
+
+        $("select[name$='.DivisionPick']").each(function () {
+
+            $(this).val($(this).prev().val());
+        });
+
+
+        //get department based on division ID on load
+
+        $("select[name$='.DepartmentPick']").each(function () {
+            var thisSelect = $(this);
+            var lasthiddenDivIDValue = parseInt($(this).prev().prev().val());
+            var lasthiddenDeptValue = parseInt($(this).prev().val());
+
+            //alert(lasthiddenDivIDValue);
+
+            if (!isNaN(lasthiddenDivIDValue)) {
+                $.ajax({
+                    url: "@(Url.RouteUrl("GetDeparmentByDivisionID"))",
+                    type: "GET",
+                    data: { divID: lasthiddenDivIDValue },
+                    async: false,
+                    success: function (data) {
+                        thisSelect.html("");
+                        $.each(data, function (Value, option) {
+                           thisSelect.append($('<option></option>').val(option.Value).html(option.Text));
+                        });
+                        //after populating department dropdown, now select the value
+                        thisSelect.val(lasthiddenDeptValue);
+                    },
+
+                    error: function () {
+                        alert("There is an error, try again later");
+                    }
+
+                });
+            }
+
+           // $(this).val();
+        });
+
+
+        //loop to get check mark for each id
+        $("input[name*='Permvalues']").each(function () {
+            var thisvalue = $(this);
+            var thisAuthDivDeptID = parseInt($(this).prev().val());
+
+        //    var keyidsibling = $(this).siblings('input[name$="PermKeyID"]');
+            var keyidsibling = $(this).parent().children('span').children('input[name$="PermKeyID"]');
+
+            if (!isNaN(thisAuthDivDeptID)) {
+
+                $.ajax({
+                    url: "@(Url.RouteUrl("getCheckboxListActive"))",
+                    type: "GET",
+                    data: { divID: thisAuthDivDeptID },
+                    async: false,
+                    success: function (data) {
+
+                        thisvalue.val(data);
+                       
+
+                            //alert($(this).val());
+                                for (var j = 0; j < data.length; j++) {
+                                    keyidsibling.each(function () {
+                                        //alert(data[j]);
+                                        //alert($(this).val());
+                                    if (data[j] == parseInt($(this).val())) {
+                                       // alert(data[j] + "=" + parseInt($(this).val()));
+                                        $(this).prev().prev().prop('checked',true);
+                                    }
+
+                                    });
+                                }
+
+                    },
+                    error: function () {
+                    alert("There is an error, try again later");
+                }
+
+                });
+
+            }
+
+        });
+
+
+
+  
+
+    </script>
+
+@{
+
+    PublicAccount.BusinessClass.IndexView isvalidFlag = new PublicAccount.BusinessClass.IndexView();
+
+    if (!isvalidFlag.isValidAdminForEdit(User.Identity.Name, ViewBag.CurrentID))
+    {
+
+        Response.Redirect("Index");
+
+    }
+
+    PublicAccount.BusinessClass.PermissionView validUsertoViewSignature = new PublicAccount.BusinessClass.PermissionView();
+    {
+        if (!validUsertoViewSignature.ModUserValidate() && !validUsertoViewSignature.SuperUserValidate())
+        {
+        <script type="text/javascript">
+
+            //checkbox for signature files to show or not
+
+            var sigFilesView = $("#Authorizer_isSignatureActive");
+            var checked = false;
+
+            if (sigFilesView.is(":checked")) {
+                checked = true;
+            }
+
+            
+
+            var dataFiles = $("#dataTableFilesEdit").html();
+            $(".form-group").remove();
+            if (checked) {
+                $("#frmEditAuth").empty().append("<p style='font-weight:bold;'>You only have permission to view signature file(s). Contact Finance or Payroll if you need additional help</p>").append(dataFiles).append("<p></p>");
+                $(".delete").parent().remove();
+            }
+            else {
+                $("#frmEditAuth").empty().append("<p style='font-weight:bold;'>You only have permission to view signature file(s). Signature file(s) are not active. Contact Finance or Payroll if you need additional help.</p>");
+            }
+        </script>
+            }
+        }
+
+    }
+
+}

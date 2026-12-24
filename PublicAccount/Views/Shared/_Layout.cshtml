@@ -1,0 +1,670 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Signature Authorization</title>
+
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <script src="~/Scripts/jquery-1.10.2.min.js"></script>
+
+
+    @*custom stylesheel*@
+    <link href="~/Content/mystyle.css" rel="stylesheet" type="text/css" media="all" />
+
+    @*display error on submit*@
+    <script src="~/Scripts/jquery.validate.js" type="text/javascript"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js" type="text/javascript"></script>
+    @*<script src='@Url.Content("~/Scripts/jquery.validate.js")' type='text/javascript'></script>
+    <script src='@Url.Content("~/Scripts/jquery.validate.unobtrusive.js")' type='text/javascript'></script>*@
+
+    @*//got to install this package for unobustrive ajax to submit without refreshing page*@
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js" type="text/javascript"></script>
+    @*<script src='@Url.Content("~/Scripts/jquery.unobtrusive-ajax.min.js")' type="text/javascript"></script>*@
+
+
+
+</head>
+<body>
+
+
+    @*loadingscreen*@
+
+    <div class="loadingModal" style="display:none;">
+        <div class="loadingCenter">
+            <img alt="loading screen" src="~/images/ajax-loader.gif" />
+        </div>
+    </div>
+
+    @*--------------*@
+
+
+    <div class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                @Html.ActionLink("SAP", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            </div>
+            <div class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li>@Html.ActionLink("Home", "Index", "Home")</li>
+                    <li>@Html.ActionLink("About", "About", "Home")</li>
+                    <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
+                    <li>@Html.ActionLink("Logs","SALogs", "Home")</li>
+                </ul>
+              
+                @{ 
+                    string Name = string.Empty;
+                    PublicAccount.BusinessClass.ADSearch Users = new PublicAccount.BusinessClass.ADSearch();
+                    Name = Users.NameofUser(User.Identity.Name.Replace("PUBLIC\\", ""));
+
+                }
+                @if (string.IsNullOrEmpty(Name))
+                {
+                <p class="nav navbar-text navbar-right">Welcome @User.Identity.Name!</p>
+             
+                }
+              
+                else
+                {
+                    <p class="nav navbar-text navbar-right">Welcome @Name!</p>
+                }
+
+
+                @{
+                    PublicAccount.BusinessClass.PermissionView auth = new PublicAccount.BusinessClass.PermissionView();
+                    if (auth.SuperUserValidate())
+                    {
+
+                        <p class="nav navbar-text navbar-right">@Html.ActionLink("Admin Panel", "SystemUserAdmins")</p>
+                    }
+                }
+
+
+               
+</div>
+        </div>
+    </div>
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - Signature Authorization</p>
+        </footer>
+    </div>
+ 
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+
+
+    <script src="~/Scripts/myscript.js" type="text/javascript"></script>
+
+    @*<script src="~/Scripts/jquery.validate.min.js" type="text/javascript"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js" type="text/javascript"></script>*@
+    <script src="~/Scripts/myscripts_AddRemoveEntries.js"></script>
+
+    @*add call for username*@
+
+
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            //disable cacheing for ajax, fix IE cache issue
+            $.ajaxSetup({ cache: false });
+
+
+
+            //hide from begginning
+
+            $("#deptslist").hide();
+            $("#divitems").change(function () {
+
+                //assign hidden id for division
+
+                $("#Division_DivID").val($(this).val());
+
+                //copy txt of option div dropdown to Edit Division box
+
+                if ($("option:selected",this).text() != "") {
+
+                    $("#Division_DivisionName").val($("option:selected", this).text());
+                }
+
+                //show division txtbox if it is hidden
+                if ($(".clstxtdivName").length > 0 && (!$(".clstxtdivName").is(":visible")) ) {
+
+                    $(".clstxtdivName").removeClass("hidden");
+                }
+                //clear result on change items
+                $("#frmsubmitresult").html("");
+
+                //remove empty option value select items
+                $(this).find("option[value='']").each(function () {
+                    $(this).remove();
+                });
+
+                var divVal = parseInt($(this).val());
+                $("#deptslist").html("");
+                $.ajax({
+                    url: "@(Url.RouteUrl("GetDeptsfromDivision"))",
+                    type: "GET",
+                    data: { divID: divVal },
+
+                    success: function (partialViewResult) {
+
+                        if (!isNaN(divVal)) {
+                            //render partial view when success
+
+                            $("#deptslist").html(partialViewResult)
+
+                            //find any row that have data and add delete button
+
+                            $("#dataTable>tbody>tr").each(function () {
+
+                                if ($.trim($(this).find("input:first").val()) != "") {
+                                    $(this).find("td:last").html("<a href='#' class='delete'>delete</a>")
+                                }
+                            });
+                            $("#deptslist").show();
+                        }
+
+                        else if (isNaN(divVal)) {
+
+                            $("#deptslist").hide();
+                        }
+                    },
+                    error: function () {
+
+                    }
+
+
+
+                });
+            });
+
+
+            //search for AD users to add for SystemUserAdmin
+
+            $("body").on('keyup', '#inSearchSystemUser', function () {
+                var nameSearch = $("#inSearchSystemUser").val();
+                //for createauth and editauth
+
+                var chooseADUser = $("#SystemUsers_WindowsUserAccount");
+                var divShow = $(".dvshowUser");
+                var sel = $('.sel');
+                //  alert("hello");
+
+                chooseADUser.html("");
+                divShow.html("");
+                sel.addClass('hide');
+
+                $.ajax({
+                    url: "@(Url.RouteUrl("getSearchADUser"))",
+
+                    type: "GET",
+                    data: { User: nameSearch },
+
+                    success: function (data) {
+
+
+                        //$.each(data, function (Value, option) {
+                        $.each(data, function (i) {
+                            //show selectbox user
+                            sel.removeClass('hide');
+
+                            divShow.append("<div id='" + this.Value + "'>" + this.Text + "</div>");
+                            chooseADUser.append($('<option></option>').val("PUBLIC\\" + this.Value).html(this.Text));
+                        });
+                    },
+                    error: function() {
+                        console.log("error, try again later");
+                    }
+
+                });
+
+            });
+
+
+            //modify SystemUserPermission on dropdown change
+
+            $(".UserPermissionPreSelect").change(function () {
+                var userID = parseInt($(this).attr('id'));
+                var PermName = $("option:selected", this).text();
+                var PermshortName = $(this).val();
+
+                var $thisMessage = $(this).siblings(".UserAdminMessage")
+                // alert(PermName);
+
+                $.ajax({
+
+                url: "@(Url.RouteUrl("ModifySystemUserPerm"))",
+
+                type: "POST",
+                data: { UserID: userID, PermnName: PermName, PermShortName : PermshortName },
+                success: function (data) {
+                    $(".UserAdminMessage").html("");
+                    $thisMessage.html("<span style='color:green;'>"+data+"</span>");
+                },
+                error: function (data) {
+                    $(".UserAdminMessage").html("");
+                    $thisMessage.html("<span style='color:red;'>" + data + "</span>");
+
+                }
+                });
+
+            });
+
+            //delete depends on table departments
+            $("body").on('click', '.delete', function () {
+
+                var curAuthID = parseInt($("#Authorizer_AuthID").val())
+                var deptID = parseInt($(this).parent().parent().find('.tdhiddenid>input').val());
+              //  alert(deptID);
+                var urlDelete = "";
+
+                if (window.location.pathname.toLowerCase().indexOf("editauth")>=0 && $(this).closest('table').attr('id') == "dataTable" ) {
+
+                    urlDelete = "@(Url.RouteUrl("DeleteDivisionDepartment"))";
+
+                }
+
+                else if (window.location.pathname.toLowerCase().indexOf("editauth") >= 0 && $(this).closest('table').attr('id') == "dataTableFilesEdit") {
+                   // alert(parseInt($(this).parent().parent().find('.tdhiddenid>input').val()));
+
+                    urlDelete = "@(Url.RouteUrl("DeleteSignatureFiles"))";
+
+                }
+
+                else {
+                    urlDelete = "@(Url.RouteUrl("DeleteDepartment"))";
+
+                }
+
+                var $tr = $(this).closest('tr');
+
+                if (confirm('Are you sure you want to this entry?')) {
+                    $.ajax({
+                        url: urlDelete,
+                        type: "POST",
+                        data: { deptID: deptID, authID: curAuthID, fileID: deptID  },
+                        success: function () {
+                          //remove row
+                            $tr.remove();
+                            $("#frmsubmitresult").html("<div style='font-weight: bold; color: green;'>Data has been deleted</div>");
+
+                            /*-------------------------*/
+                            //reorganize name the box when remove so you can save data in loop correctly in create
+                            //due to extra tr from beginining, need to -1 to get 0 for first entry.
+                            var countarr = -1;
+                            $('#dataTable>tbody>tr').each(function () {
+
+                                $('td>.maindata_input', this).each(function () {
+                                    var suffixInput = $(this).attr("name").match(/\d+/);
+                                    var oldN = $(this).attr('name');
+                                    var newReplace = oldN.replace('[' + suffixInput + ']', '[' + (countarr) + ']');
+
+                                    $(this).attr('name', newReplace);
+                                });
+                                countarr++;
+
+                            });
+
+                            /*-------------------------*/
+                        },
+
+                        error: function () {
+                            alert("error delete dept");
+                            $("#frmsubmitresult").html("<div style='font-weight: bold; color: red;'>Delete failed, try again later</div>");
+                        }
+
+                    });
+                }
+            });
+
+            $("body").on("change", "select[name$='DivisionPick']", function () {
+
+                //var nextSelect = $(this).next('select')
+                var nextSelect = $(this).closest('select').siblings();
+                var divid = parseInt($(this).val());
+
+                //alert(divid);
+
+                //change departments dropdown to the right depending on division pick
+                if (!isNaN(divid)) {
+                    $.ajax({
+                        url: "@(Url.RouteUrl("GetDeparmentByDivisionID"))",
+                        type: "GET",
+                        data: { divID: divid },
+                        success: function (data) {
+                            nextSelect.html("");
+                            $.each(data, function (Value, option) {
+                                nextSelect.append($('<option></option>').val(option.Value).html(option.Text));
+                            });
+                        },
+
+                        error: function () {
+                            alert("There is an error, try again later");
+                        }
+
+                    });
+
+                }
+
+            });
+
+            //submit createauth or editauth ajax
+            $("form#frmCreateAuth, form#frmEditAuth").submit(function (e) {
+                //this is needed to get data from this form.
+                e.preventDefault();
+                var formData = new FormData(this);
+
+                var hiddenFormID = parseInt($("#Authorizer_AuthID_existed").html());
+
+                var editFormID = parseInt($("#Authorizer_AuthID").val());
+
+                var urlVar = "";
+
+                if ($("form#frmCreateAuth").length > 0) {
+                    urlVar = "@(Url.RouteUrl("CreateAuth"))";
+                }
+
+                else if ($("form#frmEditAuth").length>0) {
+                    urlVar = "@(Url.RouteUrl("EditAuth"))";
+
+
+                }
+                //show loading model
+
+                //clear fileError
+                $(".dvFileFormatError").html("")
+
+                //check to see if form is valid before running ajax
+                //for creating new auth
+                if ($("form#frmCreateAuth").length > 0 && isEmployeeIDexist()) {
+                 
+                        alert("EmployeeID already exist");
+             
+                }
+
+               //another is when in edit mode, when id match query id, it is ok. but when it doesn't match AND employeeID exist, Then return false.
+                else if (editFormID != hiddenFormID && $("form#frmEditAuth").length > 0 && isEmployeeIDexist()) {
+
+                    alert("EmployeeID already exist");
+                }
+
+                else {
+                    if ($(this).valid() && fileErrorExtension()) {
+                        $(".loadingModal").show();
+                        var timeOut = function () {
+                            $.ajax({
+                                url: urlVar,
+                                type: "POST",
+                                // data: formData,
+                                data: formData,
+                                async: false,
+
+                                success: function (data) {
+                                    if ($("form#frmEditAuth").length > 0) {
+                                        //save log for edit
+                                        returnDescEditAuthLog();
+                                    }
+                                    SucessFormAuthCreate();
+                                    window.location = data.url;
+
+                                },
+
+                                error: function (data) {
+                                    alert(data);
+                                    //FailFormAuthCreate();
+                                },
+
+                                complete: function () {
+                                    $(".loadingModal").hide();
+
+                                },
+                                //these are needed to process files through ajax
+                                cache: false,
+                                contentType: false,
+                                processData: false
+                            });
+
+                            //   return false;
+                        };
+
+                        setTimeout(timeOut, 1500);
+
+                    }
+                }
+
+
+                });
+
+
+
+        });
+        //check for file extension
+        function fileErrorExtension() {
+            var count = 0;
+            $("input[type='file']").each(function () {
+                var fileExtension = ['jpeg', 'jpg', 'png', 'pdf'];
+                if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1 && $(this).val() != "") {
+                    $(this).siblings(".dvFileFormatError").html("Invalid file type (accept only: PDF, JPG and PNG)");
+                   // alert("Only formats are allowed : " + fileExtension.join(', '));
+
+                    count++;
+                }
+
+            });
+
+            if (count > 0) {
+                return false;
+            }
+
+            else {
+                return true;
+            }
+
+
+
+        }
+
+        //check to see if employeeID already exist
+
+        function isEmployeeIDexist() {
+
+            var empID = $("#Authorizer_AuthID").val();
+
+            var empexistdata;
+
+
+            $.ajax({
+                url: "@(Url.RouteUrl("isEmpIDExist"))",
+                type: "GET",
+                data: { id: empID },
+                ////doesn't do async to process in order when submit with ajax
+                async: false,
+
+            success: function (data) {
+                if (!data) {
+                    empexistdata = false;
+                }
+                else {
+
+                    empexistdata = true;
+                }
+
+
+                return empexistdata;
+
+            },
+            error: function() {
+                console.log("error, try again later");
+            }
+
+
+
+            });
+
+            return empexistdata;
+
+        }
+
+        //on change detect file type
+        $("body").on("change", "input[type='file']", function () {
+            var fileExtension = ['jpeg', 'jpg', 'png', 'pdf'];
+            if ($.inArray($(this).val().split('.').pop().toLowerCase(), fileExtension) == -1 && $(this).val() != "") {
+                $(this).siblings(".dvFileFormatError").html("Invalid file type (accept only: PDF, JPG and PNG)");
+            }
+
+            else
+                $(this).siblings(".dvFileFormatError").html("");
+
+        });
+
+
+
+        //for logging edit System to see if permission change, just add all the values, if it is different then the permission changed on submit.
+        //need async false above to be able to calculate
+        //adding Division + department first
+        function returnPermissionTotal() {
+            var total = 0;
+            $("select[name$='.DivisionPick'], select[name$='.DepartmentPick'], input[name*='Permvalues']").each(function () {
+
+                if ($(this).val() != "" && $(this).val() != null) {
+                    //get all the matching values and sum it out, permvalues seperate by comma
+                    if ($(this).val().indexOf(',')) {
+
+                        var temp = new Array();
+
+                        temp = $(this).val().split(",");
+
+                        for (a in temp) {
+                            total += parseInt(temp[a]);
+                        }
+
+                    }
+                }
+
+
+            });
+
+            return total;
+        }
+
+
+        //get total before any changes to permission.
+        $("#dvPermTotal").html(returnPermissionTotal());
+
+        //return string change for editAuth mode
+
+        function returnDescEditAuthLog() {
+
+            var Creator = $("#Authorizer_AuthCreator").val();
+
+            var EmpID = parseInt($("#Authorizer_AuthID").val());
+
+            var CurrentLN = $("#dvCurrentLN").html().toLowerCase();
+            var CurrentFN = $("#dvCurrentFN").html().toLowerCase();
+            var CPermTotal = parseInt($("#dvPermTotal").html());
+
+            var EditLN = $("#Authorizer_LastName").val().toLowerCase();
+            var EditFN = $("#Authorizer_FirstName").val().toLowerCase();
+            var EditPermTotal = returnPermissionTotal();
+
+            var str = "SA updated";
+
+            if ( (CurrentLN != EditLN || CurrentFN != EditFN) && CPermTotal != EditPermTotal  )
+            {
+                str = "Name changed and permission changed";
+            }
+
+            else if ((CurrentLN != EditLN || CurrentFN != EditFN) && CPermTotal == EditPermTotal) {
+                str = "Name changed";
+            }
+
+            else if ((CurrentLN == EditLN && CurrentFN == EditFN) && CPermTotal != EditPermTotal) {
+                str = "Permission changed";
+            }
+            $.ajax({
+                url: "@(Url.RouteUrl("LogEdit"))",
+                type: "POST",
+                data: { Creator: Creator, EmpID: EmpID, Desc: str },
+                async: false,
+                success: function () {
+                    console.log("str sent")
+
+                },
+
+                error: function () {
+                    console.log("There is an error sending string, try again later");
+                }
+
+            });
+
+
+
+        }
+
+
+        //seach your logs
+        $("#searchLogs").keyup(function () {
+
+            $thisVal = $(this).val();
+
+            $.ajax({
+                url: "@(Url.RouteUrl("SearchLogs"))",
+                type: "POST",
+                 data: { Query: $thisVal },
+
+            success: function (partialViewResult) {
+
+                $("#dvActiveLogRefresh").html(partialViewResult)
+            },
+
+            error: function () {
+                console.log("There is an error trying to search for logs");
+            }
+
+            });
+        });
+
+        //print PDF Log
+
+        $(".btnPrintLog").click(function () {
+           // alert("hello");
+            var query = $("#searchLogs").val();
+
+            $.ajax({
+                url: "@(Url.RouteUrl("PrintPDFLog"))",
+                type: "GET",
+                data: { Query: query },
+                async: false,
+                success: function () {
+                   //return query with query location
+                   window.location = "PrintPDFLog?Query="+query;
+
+                },
+
+                error: function () {
+                    console.log("Cannot Print to PDF");
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

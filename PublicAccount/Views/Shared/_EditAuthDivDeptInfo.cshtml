@@ -1,0 +1,85 @@
+﻿
+@model PublicAccount.Models.MainViewModel
+
+
+
+<div id="divDivDept">
+<div><a href="#" id="addNew">Add New</a></div>
+
+<table class="table table-striped table-bordered table-condensed" id="dataTable">
+
+    <tr>
+        <th class="hide tdhiddenid">ID</th>
+        <th>Division/Departments</th>
+        <th>Permissions</th>
+    </tr>
+    
+    @if (Model.AuthDivDeptInfo != null && Model.AuthDivDeptInfo.Count > 0)
+    {
+        int j = 0;
+        foreach (var item in Model.AuthDivDeptInfo)
+        {
+
+
+            <tr style="border:1px solid black">
+
+                <td class="hide tdhiddenid">@Html.HiddenFor(a => a.AuthDivDeptInfo[j].DeptDivInfoID)</td>
+                <td>
+                    
+
+                  @*//hidden is use to get through ajax javascript without messing up the loop in the controller instead of hiddenfor*@
+                    @Html.Hidden("this[" + j+ "].DivisionPick", Model.AuthDivDeptInfo[j].DivisionPick, new { @class = "maindata_input" })                 
+                    @Html.DropDownListFor(x => x.AuthDivDeptInfo[j].DivisionPick, Model.DropDownDivision, new { @class = "maindata_input" })
+
+                
+
+                    @Html.Hidden("this[" + j + "].DepartmentPick", Model.AuthDivDeptInfo[j].DepartmentPick, new { @class = "maindata_input" }) 
+                    @Html.DropDownListFor(x => x.AuthDivDeptInfo[j].DepartmentPick, Model.DropDownDepartment_DivisionBased, new { @class = "maindata_input" })
+                 
+
+                </td>
+
+                <td>
+                    @*box will be fill out when each check being check off in the permission*@
+                    @*@Html.TextBoxFor(x=>x.PermDDInfos[j].PermValue)*@
+                    @*@Html.HiddenFor(x => x.AuthDivDeptInfo[j].DeptDivInfoID)*@
+                    @Html.Hidden("this[" + j + "].DeptDivInfoID", Model.AuthDivDeptInfo[j].DeptDivInfoID, new { @class = "maindata_input" }) 
+                    @Html.Hidden("Permvalues["+j+"]", null, new { @class = "maindata_input clearPerm" })
+                    @{
+                        int cb = 0;
+                        foreach (var checkbox in Model.PermissionKeyForAuthorizerList)
+                        {
+                            <span class="spanCheckbox" style="display:inline-block">
+                                @Html.CheckBoxFor(a => a.PermissionKeyForAuthorizerList[cb].isChecked, new { @class = "chkboxPerm" })
+                                @Html.HiddenFor(a => a.PermissionKeyForAuthorizerList[cb].PermKeyID, new { @class = "chkboxPermHidden" })
+                                @Html.DisplayFor(a => a.PermissionKeyForAuthorizerList[cb].PermLongName)
+                                <span> |  </span>
+                            </span>
+                            cb++;
+                        }
+
+                    }
+
+                    @*@Html.HiddenFor(x=>x.PermissionKeyForAuthorizer.PermKeyID)
+                        @Html.HiddenFor(x=>x.PermissionKeyForAuthorizer.PermLongName)
+                        @Html.CheckBox("checkItems",false)*@
+                    @*@Html.CheckBoxFor()*@
+                </td>
+
+                <td>
+                    @if (j > 0)
+                    {
+                        <a href="#" class="delete">delete</a>
+                    }
+                </td>
+
+            </tr>
+                                j++;
+
+                            }
+                        }
+
+
+</table>
+
+    </div>

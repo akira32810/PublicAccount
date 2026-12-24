@@ -1,0 +1,83 @@
+﻿
+/*form success and fail*/
+
+.frmSuccess {
+    color:green;
+    font-weight:bold;
+}
+
+.frmfail {
+    color:red;
+    font-weight:bold;
+}
+
+/*form load submit*/
+
+.loadingModal {
+    position:fixed;
+    z-index:999;
+    height:100%;
+    width:100%;
+    top:0;
+    background-color:dimgray;
+    /*filter: alpha(opacity=60);*/
+    opacity: 0.6;
+    -moz-opacity:0.8;
+
+}
+
+.loadingCenter {
+    z-index: 1000;
+    margin:0 auto;
+    border-radius:10px;
+   /*filter: alpha(opacity=100);*/
+   opacity: 1.0;
+   position:relative;
+   top:50%;
+   left:45%;
+   -moz-opacity: 1;
+}
+
+
+
+/*for div to show user search on createauth and editauth*/
+
+
+.sel {
+    color:black;
+ 
+    min-height: 40px;
+    box-sizing: border-box;
+    background-color:white;
+    overflow-y:scroll;
+    position:absolute;
+    z-index:1000;
+    padding:10px;
+    border-radius: 25px;
+    border: 2px solid #73AD21;
+    width:82%;
+    max-width:1140px;
+    max-height:500px
+
+
+
+}
+
+.selected {
+    background-color: #31A9B9;
+}
+
+.sel .dvshowUser {
+    
+ 
+}
+.sel .dvshowUser div {
+    transition: all 0.2s ease-out;
+    padding: 10px;
+}
+.sel .dvshowUser div:hover {
+    background-color: #31A9B9;
+    cursor:pointer;
+}
+
+/*--------------------------------------*/

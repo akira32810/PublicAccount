@@ -1,0 +1,194 @@
+﻿
+@model PublicAccount.Models.MainViewModel
+
+@{
+    ViewBag.Title = "SystemUserAdmins";
+}
+<p style="margin-top:2%">
+    @Html.ActionLink("Edit Division & Department", "EditDivDeptAdmin", null, new { @class = "btn btn-success" })
+</p>
+<h2>Add AP System Users</h2>
+<div style="color:red">
+    @Html.ValidationSummary(true)
+</div>
+   
+@*this part will be use to add User*@
+<form id="frmSystemADUser" method="post" novalidate="novalidate">
+    <div class="form-horizontal">
+        <div class="form-group">
+            @Html.Label("Search for User", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="text" id="inSearchSystemUser" class="form-control" />
+
+            </div>
+        </div>
+
+        <br />
+        <div class="form-group">
+            @Html.Label("Choose User", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownListFor(a => a.SystemUsers.WindowsUserAccount, Model.DropDownSystemUsers)
+                @Html.ValidationMessageFor(a=>a.SystemUsers.WindowsUserAccount,"", new { @class = "text-danger" })
+                @*@Html.TextBoxFor(a => a.SystemUsers.WindowsUserAccount, new  { @class = "form-control" })*@
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Permission", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.HiddenFor(a=>a.SystemUsers.PermShortName)
+                @Html.RadioButtonFor(a => a.SystemUsers.PermName, "View", new { @class = "SystemUserPerm" }) View <br />
+                @Html.RadioButtonFor(a => a.SystemUsers.PermName, "Modify", new { @class = "SystemUserPerm" }) Modify <br />
+                @Html.RadioButtonFor(a => a.SystemUsers.PermName, "Super", new { @class = "SystemUserPerm" }) Super User
+                @Html.ValidationMessageFor(a => a.SystemUsers.PermName, "", new { @class = "text-danger" })
+                @*@Html.TextBoxFor(a => a.SystemUsers.WindowsUserAccount, new  { @class = "form-control" })*@
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Choose Deparment for system user", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownListFor(a => a.SystemUsers.DepartmentFlag, Model.DropDownDepartmentFlags)
+                @Html.ValidationMessageFor(a => a.SystemUsers.DepartmentFlag, "", new { @class = "text-danger" })
+                @*@Html.TextBoxFor(a => a.SystemUsers.WindowsUserAccount, new  { @class = "form-control" })*@
+            </div>
+        </div>
+
+
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="Save" id="btnSaveSystemUser" class="btn btn-primary" />
+            </div>
+        </div>
+
+
+        </div>
+
+</form>
+
+@*<div id="dvDisplayName" roll="listbox">
+
+</div>*@
+
+
+@{
+    PublicAccount.BusinessClass.ADSearch ReturnUser = new PublicAccount.BusinessClass.ADSearch();
+}
+
+    @*//this part will be use to delete users and see who is in it*@
+    <table class="table table-striped table-bordered table-condensed" id="dataTable">
+        <tr>
+            <th class="hide">
+                @Html.Display("hiddenID");
+            </th>
+            <th>
+                @*@Html.DisplayNameFor(model => model.SystemUsers.WindowsUserAccount)*@
+                @Html.DisplayName("Account")
+            </th>
+            <th>
+                @*@Html.DisplayNameFor(model => model.SystemUsers.PermName)*@
+                @Html.DisplayName("Permission")
+            </th>
+
+            <th>
+                @Html.DisplayName("Department")
+            </th>
+            @*<th>
+                @Html.DisplayNameFor(model => model.SystemUsers.PermShortName)
+            </th>*@
+            <th>
+                @Html.DisplayNameFor(model => model.SystemUsers.DateEntry)
+            </th>
+            @*<th></th>*@
+        </tr>
+        @{
+            int j = 0;
+        }
+        @foreach (var item in Model.SystemUsersList)
+        {
+
+                PublicAccount.BusinessClass.PermissionView ControlPermission = new PublicAccount.BusinessClass.PermissionView();
+      
+
+            <tr>
+                <td class="hide">@Html.HiddenFor(x=>item.UserID)</td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.WindowsUserAccount) | @ReturnUser.NameofUser(item.WindowsUserAccount.Replace("PUBLIC\\",""))
+                </td>
+                <td>
+                    @Html.HiddenFor(x=>item.PermShortName)
+                    @if (User.Identity.Name != item.WindowsUserAccount && ControlPermission.IsCorrectDepartmentEditAdmin(User.Identity.Name,item.DepartmentFlag) )
+                    {
+                      @Html.DropDownListFor(x => x.SystemUsers.PermShortName, Model.DropDownSystemUserPerm, null, new { @class = "UserPermissionPreSelect", id = item.UserID })
+                    }
+
+                    else
+                    {
+                        @Html.DisplayFor(modelItem => item.PermName)
+                    }
+                    <span class="UserAdminMessage"></span>                
+    @*@Html.DisplayFor(modelItem => item.PermName)*@
+                </td>
+
+                <td>
+               
+                   @if (item.DepartmentFlag.Equals(1)) {
+                    @*@Html.DisplayFor(modelItem => item.DepartmentFlag)*@
+                     
+                       <div>Finance</div>
+                   }
+                   else if (item.DepartmentFlag.Equals(2))
+                   {
+                      <div>Payroll</div>
+                   }
+                </td>
+                @*<td>
+                    @Html.DisplayFor(modelItem => item.PermShortName)
+                </td>*@
+                <td>
+                    @Html.DisplayFor(modelItem => item.DateEntry)
+                </td>
+
+                @*<td><a href='#' class='DeleteSystemUser'>Delete User</a></td>*@
+                @if (User.Identity.Name != item.WindowsUserAccount && ControlPermission.IsCorrectDepartmentEditAdmin(User.Identity.Name, item.DepartmentFlag))
+                {
+                <td>@Html.ActionLink("Delete User", "DeleteSystemUser", new { UserID = item.UserID }, new { onclick = "return confirm('Are you sure you wish to delete this user?');" })</td>
+                }
+                 @*<td>
+                        @Html.ActionLink("Edit", "Edit", new { id=item.UserID }) |
+                        @Html.ActionLink("Details", "Details", new { id=item.UserID }) |
+                        @Html.ActionLink("Delete", "Delete", new { id=item.UserID })
+                    </td>*@
+            </tr>
+            j++;
+        }
+
+    </table>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $('.UserPermissionPreSelect').each(function () {
+            var $thishiddenSelect = $(this).siblings("input[type='hidden']")
+            $(this).val($thishiddenSelect.val());
+        });
+        
+
+        $(".SystemUserPerm").change(function () {
+            // alert($(this).val());
+            if ($(this).val() == "Modify") {
+                $("#SystemUsers_PermShortName").val("M");
+            }
+
+            else if ($(this).val() == "Super") {
+                $("#SystemUsers_PermShortName").val("S");
+            }
+            else if ($(this).val() == "View") {
+                $("#SystemUsers_PermShortName").val("V");
+            }
+        })
+    })
+
+</script>

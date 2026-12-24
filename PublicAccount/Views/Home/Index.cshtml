@@ -1,0 +1,191 @@
+﻿
+@model PagedList.IPagedList<PublicAccount.Models.Authorizers>
+@using PagedList.Mvc
+@*@model IEnumerable<PublicAccount.Models.Authorizers>*@
+@*@model PublicAccount.Models.MainViewModel*@
+
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+
+@{
+    ViewBag.Title = "Index";
+}
+
+@{
+    PublicAccount.BusinessClass.PermissionView auth = new PublicAccount.BusinessClass.PermissionView();
+}
+@*<h2>Home</h2>*@
+
+@if (!auth.UserValidateInPanel()) {
+    <script>
+        $(document).ready(function () {
+            $("#mainViewPanel").html("<p style='color:blue;'> You do not have permission to view this page, please contact Finance or Payroll department for help.</p>");
+
+        });
+    </script>
+}
+
+
+
+<h2></h2>
+<div id="mainViewPanel">
+    <p>
+
+
+        @if (auth.SuperUserValidate() || auth.ModUserValidate())
+        {
+
+            @Html.ActionLink("Create New", "CreateAuth", null, new { @class = "btn btn-primary" });
+        }
+
+
+    </p>
+
+
+    @*search box*@
+    @using (Html.BeginForm("Index", "Home", FormMethod.Get))
+    {
+        <p>
+            @Html.Label("Find by name:", htmlAttributes: new { @class = "" })
+            @Html.TextBox("currentFilter", ViewBag.CurrentFilter as string)
+
+            @*@Html.DropDownList("DepartmentChoice", new List<SelectListItem>
+   {
+       new SelectListItem {Text = "View All", Value="0" },
+       new SelectListItem {Text = "Finance", Value="1" },
+       new SelectListItem {Text = "Payroll", Value="2" }
+
+   })*@
+
+
+
+            @Html.CheckBox("active", ViewBag.Active as string) Show Inactive
+            @*<input type="submit" value="Search" class="btn btn-default" />*@
+            <button type="submit" class="btn btn-info">
+                <span class="glyphicon glyphicon-search"></span> Search
+            </button>
+        </p>
+    }
+
+    Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+
+    @Html.PagedListPager(Model, page => Url.Action("Index",
+    new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter, active = ViewBag.Active, DepartmentChoice = ViewBag.DepartmentChoice }))
+
+    @{
+        PublicAccount.BusinessClass.IndexView ReturnItems = new PublicAccount.BusinessClass.IndexView();
+    }
+
+
+    <table class="table table-striped table-bordered table-condensed">
+        <tr>
+            <th class="hidden">@Html.DisplayName("hidden ID")</th>
+
+
+
+            <th>
+                @*@Html.DisplayName("Full Name")*@
+                @Html.ActionLink("Full Name", "Index", new { sortOrder = ViewBag.NameSortParm, currentFilter = ViewBag.CurentFilter, active = ViewBag.Active, DepartmentChoice = ViewBag.DepartmentChoice })
+            </th>
+
+            <th>
+                @Html.ActionLink("Employee ID", "Index", new { sortOrder = ViewBag.IDSortParm, currentFilter = ViewBag.CurentFilter, active = ViewBag.Active, DepartmentChoice = ViewBag.DepartmentChoice })
+            </th>
+
+            <th>
+                @Html.DisplayName("Division Name + Authority")
+            </th>
+
+
+            <th>
+                @Html.DisplayName("Signature")
+            </th>
+            <th>
+                @Html.DisplayName("Active")
+            </th>
+
+            <th>
+                @Html.DisplayName("Creator")
+            </th>
+
+        </tr>
+
+        @foreach (var item in Model)
+        {
+
+            <tr>
+                <td class="hidden">
+                    @Html.HiddenFor(modelItem => item.FrmID)
+                </td>
+
+
+
+
+                <td>
+                    @if (ReturnItems.isValidAdminForEdit(User.Identity.Name, item.FrmID))
+                {
+                        @Html.ActionLink("" + @item.LastName + ", " + @item.FirstName + "", "EditAuth", new { id = item.FrmID });
+
+                    }
+                    else
+                    {
+                        <div>@Html.DisplayFor(modelItem => item.LastName), @Html.DisplayFor(modelItem => item.FirstName)</div>
+                    }
+
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.AuthID)
+                </td>
+
+                <td>
+                    @Html.Raw(ReturnItems.ReturnDivisionNames(item.FrmID))
+                </td>
+
+
+
+                <td>
+                    @Html.Raw(ReturnItems.ReturnSignature(item.FrmID))
+                </td>
+
+                <td>
+                    @if (item.isActive)
+                {
+                        <div class="text-success">Yes</div>
+                    }
+                    else
+                    {
+                        <div class="text-danger">No</div>
+                    }
+                </td>
+
+                <td>
+                    @Html.DisplayFor(modelItem => item.AuthCreator)
+                </td>
+
+
+                @*<td>
+                        @Html.ActionLink("Edit", "Edit", new { id=item.AuthID }) |
+                        @Html.ActionLink("Details", "Details", new { id=item.AuthID }) |
+                        @Html.ActionLink("Delete", "Delete", new { id=item.AuthID })
+                    </td>*@
+            </tr>
+        }
+
+    </table>
+    Page @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) of @Model.PageCount
+
+    @Html.PagedListPager(Model, page => Url.Action("Index",
+    new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter, active = ViewBag.Active, DepartmentChoice = ViewBag.DepartmentChoice }))
+
+</div>
+<style>
+    .table > tbody > tr > td, .table > tbody > tr > th {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .dvCenterAuthList {
+        margin: 0 auto;
+        text-align: left;
+    }
+</style>

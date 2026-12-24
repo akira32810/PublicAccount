@@ -1,0 +1,39 @@
+﻿@model IEnumerable<PublicAccount.Models.LogSystem>
+
+@{
+    ViewBag.Title = "SALogs";
+}
+
+
+@{
+    PublicAccount.BusinessClass.PermissionView auth = new PublicAccount.BusinessClass.PermissionView();
+}
+@*<h2>Home</h2>*@
+
+@if (!auth.UserValidateInPanel())
+{
+    <script>
+        $(document).ready(function () {
+            $("#mainViewPanel").html("<p style='color:blue;'> You do not have permission to view this page, please contact Finance or Payroll department for help.</p>");
+
+        });
+    </script>
+}
+
+<div id="mainViewPanel">
+
+    <h2>SA Logs</h2>
+
+    <p>
+
+        <input type="text" id="searchLogs" class="form-control" placeholder="Search your logs here" />
+
+    </p>
+
+
+
+    @Html.Partial("_SALogs")
+
+
+    <input type="button" class="btn-group btn-primary btnPrintLog" value="Print PDF" />
+</div>
